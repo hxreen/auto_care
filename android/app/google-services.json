@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "876693612737",
+    "project_id": "autocareapp-new",
+    "storage_bucket": "autocareapp-new.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:876693612737:android:1d15f5cfe16e8a0623cc40",
+        "android_client_info": {
+          "package_name": "com.example.auto_care"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAs8fHnJFcyfoh2Gv-bPG5JLoUcQGT7dBU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
