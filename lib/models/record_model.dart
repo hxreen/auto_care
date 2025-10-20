@@ -1,37 +1,50 @@
+import 'package:hive/hive.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-class RecordModel {
-  String id;
+part 'record_model.g.dart';
+
+@HiveType(typeId: 0)
+class RecordModel extends HiveObject {
+  @HiveField(0)
+  String vehicle;
+
+  @HiveField(1)
   String type; // "Fuel" or "Service"
-  String description;
-  double cost;
+
+  @HiveField(2)
+  double amount;
+
+  @HiveField(3)
   DateTime date;
 
+  @HiveField(4)
+  String notes;
+
   RecordModel({
-    required this.id,
+    required this.vehicle,
     required this.type,
-    required this.description,
-    required this.cost,
+    required this.amount,
     required this.date,
+    required this.notes,
   });
 
-  Map<String, dynamic> toMap() {
-    return {
-      'type': type,
-      'description': description,
-      'cost': cost,
-      'date': Timestamp.fromDate(date),
-    };
-  }
+  // Convert Hive model to Firestore Map
+  Map<String, dynamic> toFirestore() => {
+        'vehicle': vehicle,
+        'type': type,
+        'amount': amount,
+        'date': Timestamp.fromDate(date),
+        'notes': notes,
+      };
 
-  static RecordModel fromSnapshot(DocumentSnapshot snap) {
-    final data = snap.data() as Map<String, dynamic>;
+  // Create model from Firestore
+  factory RecordModel.fromFirestore(Map<String, dynamic> map) {
     return RecordModel(
-      id: snap.id,
-      type: data['type'] ?? '',
-      description: data['description'] ?? '',
-      cost: (data['cost'] ?? 0).toDouble(),
-      date: (data['date'] as Timestamp).toDate(),
+      vehicle: map['vehicle'] ?? '',
+      type: map['type'] ?? '',
+      amount: (map['amount'] ?? map['cost'] ?? 0).toDouble(),
+      date: (map['date'] as Timestamp).toDate(),
+      notes: map['notes'] ?? '',
     );
-  }
+    }
 }

@@ -19,9 +19,9 @@ class RecordModelAdapter extends TypeAdapter<RecordModel> {
     return RecordModel(
       vehicle: fields[0] as String,
       type: fields[1] as String,
-      cost: fields[2] as double,
+      amount: fields[2] as double,
       date: fields[3] as DateTime,
-      note: fields[4] as String,
+      notes: fields[4] as String,
     );
   }
 
@@ -34,11 +34,11 @@ class RecordModelAdapter extends TypeAdapter<RecordModel> {
       ..writeByte(1)
       ..write(obj.type)
       ..writeByte(2)
-      ..write(obj.cost)
+      ..write(obj.amount)
       ..writeByte(3)
       ..write(obj.date)
       ..writeByte(4)
-      ..write(obj.note);
+      ..write(obj.notes);
   }
 
   @override

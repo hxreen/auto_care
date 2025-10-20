@@ -1,7 +1,6 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
-import '../models/record_model.dart';
 
 class AddRecordScreen extends StatefulWidget {
   const AddRecordScreen({super.key});
@@ -11,92 +10,170 @@ class AddRecordScreen extends StatefulWidget {
 }
 
 class _AddRecordScreenState extends State<AddRecordScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final TextEditingController _description = TextEditingController();
-  final TextEditingController _cost = TextEditingController();
-  String _type = 'Fuel';
-  DateTime _selectedDate = DateTime.now();
+  final TextEditingController _vehicleController = TextEditingController();
+  final TextEditingController _typeController = TextEditingController();
+  final TextEditingController _amountController = TextEditingController();
+  final TextEditingController _notesController = TextEditingController();
+  final TextEditingController _odometerController = TextEditingController();
+  final TextEditingController _nextOdometerController = TextEditingController();
 
-  Future<void> _addRecord() async {
-    if (!_formKey.currentState!.validate()) return;
+  DateTime? _selectedDate;
+  DateTime? _nextServiceDate;
+  bool _isService = false;
 
-    final record = RecordModel(
-      id: '',
-      type: _type,
-      description: _description.text,
-      cost: double.parse(_cost.text),
-      date: _selectedDate,
-    );
+  Future<void> _saveRecord() async {
+    if (_vehicleController.text.isEmpty ||
+        _typeController.text.isEmpty ||
+        _amountController.text.isEmpty ||
+        _selectedDate == null) return;
 
-    await FirebaseFirestore.instance.collection('records').add(record.toMap());
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text("Record Added!")));
+    final record = {
+      'vehicle': _vehicleController.text.trim(),
+      'type': _typeController.text.trim(),
+      'amount': double.tryParse(_amountController.text.trim()) ?? 0.0,
+      'notes': _notesController.text.trim(),
+      'odometer': int.tryParse(_odometerController.text.trim()) ?? 0,
+      'nextServiceOdometer':
+          int.tryParse(_nextOdometerController.text.trim()) ?? 0,
+      'date': _selectedDate,
+      'nextServiceDate': _nextServiceDate,
+      'createdAt': FieldValue.serverTimestamp(),
+    };
 
-    _description.clear();
-    _cost.clear();
+    await FirebaseFirestore.instance.collection('records').add(record);
+
+    // clear fields after saving
+    _vehicleController.clear();
+    _typeController.clear();
+    _amountController.clear();
+    _notesController.clear();
+    _odometerController.clear();
+    _nextOdometerController.clear();
+    setState(() {
+      _selectedDate = null;
+      _nextServiceDate = null;
+      _isService = false;
+    });
+
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Record saved successfully ✅")),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Form(
-        key: _formKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text("Add Record",
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 20),
-            DropdownButtonFormField<String>(
-              value: _type,
-              items: const [
-                DropdownMenuItem(value: "Fuel", child: Text("Fuel")),
-                DropdownMenuItem(value: "Service", child: Text("Service")),
-              ],
-              onChanged: (value) => setState(() => _type = value!),
-              decoration: const InputDecoration(labelText: "Type"),
-            ),
-            TextFormField(
-              controller: _description,
-              decoration: const InputDecoration(labelText: "Description"),
-              validator: (value) =>
-                  value!.isEmpty ? "Please enter a description" : null,
-            ),
-            TextFormField(
-              controller: _cost,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: "Cost (\$)"),
-              validator: (value) =>
-                  value!.isEmpty ? "Please enter a cost" : null,
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Text("Date: ${DateFormat.yMMMd().format(_selectedDate)}"),
-                const Spacer(),
-                ElevatedButton(
-                    onPressed: () async {
-                      final picked = await showDatePicker(
-                        context: context,
-                        initialDate: _selectedDate,
-                        firstDate: DateTime(2020),
-                        lastDate: DateTime(2030),
-                      );
-                      if (picked != null) setState(() => _selectedDate = picked);
-                    },
-                    child: const Text("Pick Date"))
-              ],
-            ),
-            const SizedBox(height: 20),
-            Center(
-              child: ElevatedButton.icon(
-                onPressed: _addRecord,
-                icon: const Icon(Icons.save),
-                label: const Text("Save Record"),
+    return SafeArea(
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text("Add Record"),
+          backgroundColor: Colors.blueAccent,
+          foregroundColor: Colors.white,
+        ),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                controller: _vehicleController,
+                decoration: const InputDecoration(labelText: "Vehicle Name"),
               ),
-            )
-          ],
+              const SizedBox(height: 10),
+              DropdownButtonFormField<String>(
+                value: _isService ? 'Service' : 'Fuel',
+                decoration: const InputDecoration(labelText: "Type"),
+                items: const [
+                  DropdownMenuItem(value: "Fuel", child: Text("Fuel")),
+                  DropdownMenuItem(value: "Service", child: Text("Service")),
+                ],
+                onChanged: (val) {
+                  setState(() {
+                    _isService = val == 'Service';
+                    _typeController.text = val ?? '';
+                  });
+                },
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: _amountController,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: "Amount (\$)"),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: _odometerController,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: "Current Odometer (km)"),
+              ),
+              const SizedBox(height: 10),
+              ListTile(
+                title: Text(_selectedDate == null
+                    ? "Select Date"
+                    : "Date: ${DateFormat.yMMMd().format(_selectedDate!)}"),
+                trailing: const Icon(Icons.calendar_today),
+                onTap: () async {
+                  final picked = await showDatePicker(
+                    context: context,
+                    initialDate: DateTime.now(),
+                    firstDate: DateTime(2020),
+                    lastDate: DateTime(2035),
+                  );
+                  if (picked != null) {
+                    setState(() => _selectedDate = picked);
+                  }
+                },
+              ),
+              if (_isService) ...[
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _nextOdometerController,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: "Next Service Due Odometer (km)",
+                  ),
+                ),
+                const SizedBox(height: 10),
+                ListTile(
+                  title: Text(_nextServiceDate == null
+                      ? "Select Next Service Date"
+                      : "Next Service: ${DateFormat.yMMMd().format(_nextServiceDate!)}"),
+                  trailing: const Icon(Icons.event),
+                  onTap: () async {
+                    final picked = await showDatePicker(
+                      context: context,
+                      initialDate: DateTime.now().add(const Duration(days: 180)),
+                      firstDate: DateTime.now(),
+                      lastDate: DateTime(2035),
+                    );
+                    if (picked != null) {
+                      setState(() => _nextServiceDate = picked);
+                    }
+                  },
+                ),
+              ],
+              const SizedBox(height: 10),
+              TextField(
+                controller: _notesController,
+                decoration: const InputDecoration(labelText: "Notes"),
+                maxLines: 2,
+              ),
+              const SizedBox(height: 20),
+              Center(
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.blueAccent,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  ),
+                  onPressed: _saveRecord,
+                  icon: const Icon(Icons.save),
+                  label: const Text("Save Record"),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

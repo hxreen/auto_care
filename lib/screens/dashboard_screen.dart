@@ -1,5 +1,5 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
 
 class DashboardScreen extends StatelessWidget {
@@ -7,52 +7,93 @@ class DashboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance.collection('records').snapshots(),
-      builder: (context, snapshot) {
-        if (!snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator());
-        }
+    return SafeArea(
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text("Dashboard"),
+          backgroundColor: Colors.blueAccent,
+          foregroundColor: Colors.white,
+        ),
+        body: StreamBuilder<QuerySnapshot>(
+          stream: FirebaseFirestore.instance
+              .collection('records')
+              .orderBy('date', descending: true)
+              .snapshots(),
+          builder: (context, snapshot) {
+            if (!snapshot.hasData) {
+              return const Center(child: CircularProgressIndicator());
+            }
 
-        final docs = snapshot.data!.docs;
-        double totalFuel = 0;
-        double totalService = 0;
+            final docs = snapshot.data!.docs;
+            if (docs.isEmpty) {
+              return const Center(child: Text("No activity recorded yet"));
+            }
 
-        for (var d in docs) {
-          final type = d['type'];
-          final cost = (d['cost'] ?? 0).toDouble();
-          if (type == 'Fuel') totalFuel += cost;
-          if (type == 'Service') totalService += cost;
-        }
+            double totalAmount = 0;
+            final vehicleSet = <String>{};
+            for (var doc in docs) {
+              totalAmount += (doc['amount'] ?? 0).toDouble();
+              vehicleSet.add(doc['vehicle']);
+            }
 
-        return Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text("Dashboard",
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 16),
-              _buildCard("Total Fuel Cost", totalFuel, Colors.green),
-              _buildCard("Total Service Cost", totalService, Colors.orange),
-              const SizedBox(height: 16),
-              Text("Last updated: ${DateFormat.yMMMd().format(DateTime.now())}")
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildCard(String title, double value, Color color) {
-    return Card(
-      color: color.withOpacity(0.1),
-      margin: const EdgeInsets.symmetric(vertical: 8),
-      child: ListTile(
-        leading: Icon(Icons.attach_money, color: color),
-        title: Text(title),
-        subtitle: Text("\$${value.toStringAsFixed(2)}",
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            return Padding(
+              padding: const EdgeInsets.all(16),
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text("Your Vehicles",
+                        style: TextStyle(
+                            fontSize: 20, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 8),
+                    for (var v in vehicleSet)
+                      Card(
+                        child: ListTile(
+                          leading: const Icon(Icons.directions_car,
+                              color: Colors.blueAccent),
+                          title: Text(v),
+                          subtitle: const Text("Tap to view details"),
+                          onTap: () {
+                            // open vehicle details (future expansion)
+                          },
+                        ),
+                      ),
+                    const SizedBox(height: 20),
+                    Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.payments, color: Colors.green),
+                        title: const Text("Total Expenses"),
+                        subtitle: Text("\$${totalAmount.toStringAsFixed(2)} spent overall"),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    const Text("Recent Records",
+                        style: TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 8),
+                    for (var doc in docs.take(5))
+                      Card(
+                        child: ListTile(
+                          leading: Icon(
+                              doc['type'] == 'Fuel'
+                                  ? Icons.local_gas_station
+                                  : Icons.build_circle,
+                              color: doc['type'] == 'Fuel'
+                                  ? Colors.orange
+                                  : Colors.blue),
+                          title: Text("${doc['vehicle']} - ${doc['type']}"),
+                          subtitle: Text(DateFormat.yMMMd()
+                              .format((doc['date'] as Timestamp).toDate())),
+                          trailing:
+                              Text("\$${(doc['amount']).toStringAsFixed(2)}"),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
       ),
     );
   }
