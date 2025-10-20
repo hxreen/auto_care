@@ -1,152 +1,152 @@
-# 🚗 AutoCare – Vehicle Maintenance & Expense Tracker
+# 🚗 AutoCare — Vehicle Maintenance Tracker
 
-**AutoCare** is a cross-platform **Flutter** mobile application designed to help users effortlessly manage and track their **vehicle service, fuel, and maintenance expenses**.  
-It uses **Firebase Firestore** for cloud data storage and integrates **local notifications** for due-date reminders, making it practical for real-world vehicle management.
-
----
-
-## 🌟 Key Features
-
-✅ **Add Service & Fuel Records**
-- Record fuel costs, maintenance expenses, and service details  
-- Save them locally and sync with Firebase Cloud Firestore  
-
-✅ **Dashboard Overview**
-- View total monthly costs and fuel expenses  
-- Quick summary cards for upcoming maintenance reminders  
-
-✅ **History Tracking**
-- View detailed list of all past entries  
-- Delete or update records easily  
-
-✅ **Due-Date Notifications**
-- Local notifications via `flutter_local_notifications`  
-- Firebase Cloud Messaging for remote reminders *(optional)*  
-
-✅ **Cross-Platform Support**
-- Runs on **iOS**, **Android**, **macOS**, **Web**, and **Windows**
+**AutoCare** is a Flutter-based mobile application designed to help vehicle owners track their expenses, fuel usage, and service history.  
+The app integrates with **Firebase Firestore** for real-time cloud storage and **Local Notifications** for service reminders — making car maintenance simple, organized, and smart.  
 
 ---
 
-## 🧠 Tech Stack
+## 🧭 Features
 
-| Layer | Technologies Used |
-|:------|:------------------|
-| **Frontend** | Flutter (Dart), Material 3 |
-| **Backend / Cloud** | Firebase Firestore, Firebase Cloud Messaging |
-| **Local Storage** | Hive |
-| **Utilities** | Intl (Date formatting), Flutter Local Notifications |
-
----
-
-## 📱 Screenshots (Placeholder)
-
-| Dashboard | Add Record | History |
-|------------|-------------|----------|
-| ![Dashboard](screenshots/dashboard.png) | ![Add Record](screenshots/add_record.png) | ![History](screenshots/history.png) |
-
-> *(Add your screenshots later from your simulator or iPhone Preview app.)*
+### 🔧 Core Features
+- **Add Vehicle Records:** Log fuel, service, and maintenance expenses.
+- **Service Tracking:** Record current odometer, next service odometer, and next service date.
+- **Expense Summary:** Dashboard displays total expenses and recent activities.
+- **Odometer Logs:** Keep track of distance intervals between services.
+- **History Screen:** View all past records with odometer and cost details.
+- **Reminders:** Get due date notifications for next service (Firebase + Local Notifications).
 
 ---
 
-## ⚙️ Installation & Setup
+## 📱 Screens Overview
 
-### Prerequisites
-- Flutter SDK ≥ 3.16  
-- Xcode (for iOS) or Android Studio (for Android)
-- Firebase CLI & FlutterFire CLI installed
+| Screen | Description |
+|--------|--------------|
+| **Dashboard** | Displays total expenses, vehicle list, and latest records |
+| **Add Record** | Allows users to add details like vehicle, type (Fuel/Service), odometer, cost, and next service details |
+| **History** | Chronological list of all recorded expenses and maintenance logs |
 
-### 1️⃣ Clone the Repository
+---
+
+## 🛠️ Technologies Used
+
+| Category | Technology |
+|-----------|-------------|
+| **Frontend Framework** | Flutter (Dart) |
+| **Database** | Firebase Firestore |
+| **Backend Integration** | Firebase Core / Cloud Firestore |
+| **Notifications** | flutter_local_notifications, timezone |
+| **Date Formatting** | intl |
+| **Platform Support** | Android, iOS, macOS, Web, Windows |
+
+---
+
+## 📂 Folder Structure
+
+lib/
+│
+├── models/
+│ └── record_model.dart
+│
+├── screens/
+│ ├── add_record_screen.dart
+│ ├── dashboard_screen.dart
+│ ├── history_screen.dart
+│ └── vehicle_details_screen.dart
+│
+├── firebase_options.dart
+└── main.dart
+
+yaml
+Copy code
+
+---
+
+## ⚙️ Setup Instructions
+
+### 1️⃣ Clone Repository
 ```bash
 git clone https://github.com/hxreen/auto_care.git
 cd auto_care
-
-### 2️⃣ Install Dependencies
+2️⃣ Install Dependencies
+bash
+Copy code
 flutter pub get
+3️⃣ Firebase Setup
+Go to Firebase Console
 
-### 3️⃣ Configure Firebase
-flutterfire configure
+Create a new Firebase project.
 
-This generates your lib/firebase_options.dart file.
+Add iOS and Android apps (use your package names from android/app/build.gradle and ios/Runner.xcodeproj).
 
-### 4️⃣ Run the App
+Download and place:
 
-For iOS Simulator:
-flutter run -d "iPhone 16 Pro"
+google-services.json → android/app/
 
-auto_care/
-│
-├── lib/
-│   ├── main.dart                  # App entry point
-│   ├── firebase_options.dart      # Firebase config
-│   ├── models/
-│   │   ├── record_model.dart
-│   │   └── record_model.g.dart
-│   ├── screens/
-│   │   ├── dashboard_screen.dart
-│   │   ├── add_record_screen.dart
-│   │   └── history_screen.dart
-│   └── widgets/                   # (optional future components)
-│
-├── pubspec.yaml                   # Dependencies
-├── android/, ios/, macos/         # Platform-specific code
-└── README.md
-
-🔥 Firebase Integration
-Service	Purpose
-Firestore	Store all fuel/service records in real-time
-Cloud Messaging (FCM)	Send maintenance reminders
-Analytics	Track usage events (optional)
-📦 Dependencies
-
-Make sure these are in your pubspec.yaml:
-
-dependencies:
-  flutter:
-    sdk: flutter
-  cupertino_icons: ^1.0.8
-  intl: ^0.18.1
-  hive: ^2.2.3
-  hive_flutter: ^1.1.0
-  firebase_core: ^3.6.0
-  cloud_firestore: ^5.4.4
-  flutter_local_notifications: ^17.2.2
-  firebase_messaging: ^15.1.3
-
+GoogleService-Info.plist → ios/Runner/
 
 Then run:
 
-flutter pub get
+bash
+Copy code
+flutterfire configure
+4️⃣ Run the App
+bash
+Copy code
+flutter run
+📦 Dependencies
+Add these to your pubspec.yaml (already configured in this repo):
 
-🚀 Future Enhancements
+yaml
+Copy code
+dependencies:
+  flutter:
+    sdk: flutter
+  firebase_core: ^3.5.0
+  cloud_firestore: ^5.4.4
+  firebase_messaging: ^15.1.2
+  flutter_local_notifications: ^17.2.2
+  intl: ^0.19.0
+  timezone: ^0.9.4
+🔔 Notifications Setup
+Initialize local notifications in main.dart using:
 
-🔐 Firebase Authentication (Google & Email Sign-in)
+dart
+Copy code
+FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
+Schedule reminders based on next service date:
 
-📊 Graphs for expense trends
+dart
+Copy code
+tz.TZDateTime.from(nextServiceDate, tz.local);
+Optionally integrate Firebase Cloud Messaging (FCM) for push notifications.
 
-📍 Location-based fuel price insights
+📸 Future Enhancements
+✅ Vehicle-specific dashboard view
+✅ Data export to CSV / PDF
+✅ Analytics and graphs (monthly fuel cost trends)
+✅ Multi-user sync with Firebase Auth
+✅ iOS/Android push notification scheduling
 
-🌙 Dark mode UI
+🧑‍💻 Author
+Developed by: Hareen Weerasooriya
+Flutter | Firebase | Mobile App Development | UI/UX | System Design
 
-🔁 Cloud backup and sync
+📜 License
+This project is open source and available under the MIT License.
 
-👨‍💻 Author
+💬 Support
+If you like this project, please ⭐ the repo and share feedback via GitHub Issues.
 
-👤 Hareen Weerasooriya
-📍 Melbourne, Australia
-💼 GitHub
- • LinkedIn
-
-🪪 License
-
-This project is licensed under the MIT License.
-You’re free to use, modify, and distribute with attribution.
-
-🧭 Keywords
-
-Flutter • Firebase • Firestore • Vehicle Tracker • Expense Manager • Mobile App Development
-
-🚀 AutoCare is designed as a showcase project demonstrating Flutter development, Firebase integration, and local notification handling in real-world mobile apps.
-
+yaml
+Copy code
 
 ---
+
+Would you like me to add a **section with screenshots** (e.g., Dashboard, Add Record, History) to the README layout — ready for upload once you take simulator screenshots?
+
+
+
+
+
+
+
